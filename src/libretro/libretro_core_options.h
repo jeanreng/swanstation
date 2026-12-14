@@ -75,6 +75,11 @@ struct retro_core_option_v2_category option_cats_us[] = {
       "Advanced Settings",
       "Settings which control internal emulator behavior. Use with care."
    },
+   {
+      "link",
+      "Link Cable",
+      "Two PlayStation instances in one core, joined by the serial port. The second instance does not boot yet."
+   },
    { NULL, NULL, NULL },
 };
 
@@ -2071,6 +2076,58 @@ struct retro_core_option_v2_definition option_defs_us[] = {
      {NULL, NULL},
    },
    "true"},
+  {"swanstation_Link_Splitscreen",
+   "Link-Cable Split Screen",
+   NULL,
+   "Remember that two PS1 instances should share this core and talk over SIO1. "
+   "This does not boot the second machine yet: CPU, GPU, SPU and memory are still a single global system. "
+   "Leave disabled. Side-by-side suits 16:9 (Xbox, phones). Top-and-bottom suits 4:3 handhelds such as the RG35XX H.",
+   NULL,
+   "link",
+   {
+     {"false", "Disabled"},
+     {"true", "Armed (second instance not booted yet)"},
+     {NULL, NULL},
+   },
+   "false"},
+  {"swanstation_Link_Orientation",
+   "Split Orientation",
+   NULL,
+   "Side by side keeps two 4:3 pictures on a 16:9 TV. Top and bottom keeps them from being squashed on a 4:3 handheld.",
+   NULL,
+   "link",
+   {
+     {"side", "Side by Side"},
+     {"stacked", "Top and Bottom"},
+     {NULL, NULL},
+   },
+   "side"},
+  {"swanstation_Link_Audio",
+   "Link Audio",
+   NULL,
+   "Mix both SPUs to both speakers, or pan player 1 left and player 2 right.",
+   NULL,
+   "link",
+   {
+     {"mix", "Mix"},
+     {"pan", "Pan Players"},
+     {NULL, NULL},
+   },
+   "mix"},
+  {"swanstation_Link_SliceCycles",
+   "Link Slice (CPU cycles)",
+   NULL,
+   "How many CPU cycles to run on one machine before switching to the other, so link-cable handshakes do not time out. "
+   "Used once the second instance exists.",
+   NULL,
+   "link",
+   {
+     {"500", "500"},
+     {"1000", "1000"},
+     {"2000", "2000"},
+     {NULL, NULL},
+   },
+   "1000"},
   {NULL, NULL, NULL, NULL, NULL, NULL, {{NULL, NULL}}, NULL},
 };
 

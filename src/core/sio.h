@@ -24,6 +24,13 @@ public:
   uint32_t ReadRegister(uint32_t offset);
   void WriteRegister(uint32_t offset, uint32_t value);
 
+  // SIO1 peer. A null sink keeps the historical stub: TX bytes are discarded
+  // and RX reads return 0xFF. DeliverRxByte is how the other machine's TX
+  // lands in this FIFO and raises IRQ8 when RXINTEN is set.
+  using TxSink = void (*)(void* userdata, uint8_t data);
+  void SetTxSink(TxSink sink, void* userdata);
+  void DeliverRxByte(uint8_t data);
+
 private:
   union SIO_CTRL
   {
@@ -71,11 +78,21 @@ private:
   };
 
   void SoftReset();
+  void ClearRxFifo();
+  static uint32_t RxInterruptThreshold(uint8_t mode);
+
+  static constexpr uint32_t RX_FIFO_CAPACITY = 8;
 
   SIO_CTRL m_SIO_CTRL = {};
   SIO_STAT m_SIO_STAT = {};
   SIO_MODE m_SIO_MODE = {};
   uint16_t m_SIO_BAUD = 0;
+  TxSink m_tx_sink = nullptr;
+  void* m_tx_sink_userdata = nullptr;
+  std::array<uint8_t, RX_FIFO_CAPACITY> m_rx_fifo{};
+  uint32_t m_rx_head = 0;
+  uint32_t m_rx_tail = 0;
+  uint32_t m_rx_count = 0;
 };
 
 extern SIO g_sio;

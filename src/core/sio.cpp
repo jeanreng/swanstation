@@ -33,13 +33,74 @@ bool SIO::DoState(StateWrapper& sw)
   return !sw.HasError();
 }
 
+uint32_t SIO::RxInterruptThreshold(uint8_t mode)
+{
+  switch (mode)
+  {
+    case 1:
+      return 2;
+    case 2:
+      return 4;
+    case 3:
+      return 8;
+    default:
+      return 1;
+  }
+}
+
+void SIO::ClearRxFifo()
+{
+  m_rx_head = 0;
+  m_rx_tail = 0;
+  m_rx_count = 0;
+  m_SIO_STAT.RXFIFONEMPTY = false;
+  m_SIO_STAT.RXFIFOOVERRUN = false;
+}
+
+void SIO::SetTxSink(TxSink sink, void* userdata)
+{
+  m_tx_sink = sink;
+  m_tx_sink_userdata = userdata;
+  ClearRxFifo();
+}
+
+void SIO::DeliverRxByte(uint8_t data)
+{
+  if (!m_SIO_CTRL.RXEN)
+    return;
+
+  if (m_rx_count == RX_FIFO_CAPACITY)
+  {
+    m_SIO_STAT.RXFIFOOVERRUN = true;
+    return;
+  }
+
+  m_rx_fifo[m_rx_tail] = data;
+  m_rx_tail = (m_rx_tail + 1u) % RX_FIFO_CAPACITY;
+  m_rx_count++;
+  m_SIO_STAT.RXFIFONEMPTY = true;
+
+  if (m_SIO_CTRL.RXINTEN && m_rx_count >= RxInterruptThreshold(m_SIO_CTRL.RXIMODE))
+  {
+    m_SIO_STAT.INTR = true;
+    g_interrupt_controller.InterruptRequest(InterruptController::IRQ::SIO);
+  }
+}
+
 uint32_t SIO::ReadRegister(uint32_t offset)
 {
   switch (offset)
   {
     case 0x00: // SIO_DATA
     {
-      const uint8_t value = 0xFF;
+      uint8_t value = 0xFF;
+      if (m_rx_count > 0)
+      {
+        value = m_rx_fifo[m_rx_head];
+        m_rx_head = (m_rx_head + 1u) % RX_FIFO_CAPACITY;
+        m_rx_count--;
+        m_SIO_STAT.RXFIFONEMPTY = m_rx_count > 0;
+      }
       return (static_cast<uint32_t>(value) | (static_cast<uint32_t>(value) << 8) | (static_cast<uint32_t>(value) << 16) |
               (static_cast<uint32_t>(value) << 24));
     }
@@ -84,7 +145,17 @@ void SIO::WriteRegister(uint32_t offset, uint32_t value)
       break;
 
     case 0x00: // SIO_DATA
-    default:
+      if (m_tx_sink && m_SIO_CTRL.TXEN)
+      {
+        m_tx_sink(m_tx_sink_userdata, static_cast<uint8_t>(value));
+        m_SIO_STAT.TXRDY = true;
+        m_SIO_STAT.TXDONE = true;
+        if (m_SIO_CTRL.TXINTEN)
+        {
+          m_SIO_STAT.INTR = true;
+          g_interrupt_controller.InterruptRequest(InterruptController::IRQ::SIO);
+        }
+      }
       break;
   }
 }
@@ -99,4 +170,5 @@ void SIO::SoftReset()
   m_SIO_STAT.TXRDY = true;
   m_SIO_MODE.bits = 0;
   m_SIO_BAUD = 0xDC;
+  ClearRxFifo();
 }

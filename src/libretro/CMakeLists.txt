@@ -8,7 +8,18 @@ add_library(swanstation_libretro SHARED
   libretro_host_interface.cpp
   libretro_settings_interface.cpp
   libretro_settings_interface.h
+  splitscreen/sio_bridge.cpp
+  splitscreen/sio_bridge.h
+  splitscreen/composite.cpp
+  splitscreen/composite.h
+  splitscreen/link_session.cpp
+  splitscreen/link_session.h
+  splitscreen/config.cpp
+  splitscreen/config.h
+  splitscreen/psx_instance.h
 )
+
+target_include_directories(swanstation_libretro PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 
 target_link_libraries(swanstation_libretro PRIVATE core common glad vulkan-loader libretro-common)
 

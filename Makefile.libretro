@@ -222,13 +222,15 @@ VIXL_DIR          := $(DEPS_DIR)/vixl
 # Include paths.
 #
 # Notes:
-#  - We only add `-Isrc`. Source files inside src/{common,core,libretro}
+#  - We only add `-Isrc` and `-Isrc/libretro` (so splitscreen/ sources can
+#    see libretro_settings_interface.h). Source files inside src/{common,core,libretro}
 #    use forms like `#include "common/byte_stream.h"` and same-directory
 #    `#include "byte_stream.h"`; the latter resolves source-relative
 #    automatically. Adding `-Isrc/common` would shadow the system
 #    `<string.h>` with `src/common/string.h` and break `<cstring>`.
 INCFLAGS := \
    -I$(SRC_DIR) \
+   -I$(SRC_DIR)/libretro \
    -I$(LIBRETRO_COMM_DIR)/include \
    -I$(LIBCHDR_DIR)/include \
    -I$(LIBCHDR_DIR)/deps/lzma-25.01/include \
@@ -426,7 +428,11 @@ SOURCES_CXX += \
    $(LIBRETRO_SRC_DIR)/libretro_game_settings.cpp \
    $(LIBRETRO_SRC_DIR)/libretro_host_display.cpp \
    $(LIBRETRO_SRC_DIR)/libretro_host_interface.cpp \
-   $(LIBRETRO_SRC_DIR)/libretro_settings_interface.cpp
+   $(LIBRETRO_SRC_DIR)/libretro_settings_interface.cpp \
+   $(LIBRETRO_SRC_DIR)/splitscreen/sio_bridge.cpp \
+   $(LIBRETRO_SRC_DIR)/splitscreen/composite.cpp \
+   $(LIBRETRO_SRC_DIR)/splitscreen/link_session.cpp \
+   $(LIBRETRO_SRC_DIR)/splitscreen/config.cpp
 
 # ---------------------------------------------------------------------
 # dep/libretro-common

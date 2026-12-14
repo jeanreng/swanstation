@@ -3,6 +3,8 @@
 
 SwanStation is a hard fork and open-source Libretro core implementation of DuckStation, which is an emulator of the Sony PlayStation(TM) console, focusing on playability, speed, and long-term maintainability. The goal is to be as accurate as possible while maintaining performance suitable for low-end devices. "Hack" options are discouraged, the default configuration should support all playable games with only some of the enhancements having compatibility issues.
 
+This fork (`splitscreen` branch) is the start of a single-process two-instance core for Android, Xbox Dev Mode and low-power Linux handhelds. SIO1 can forward bytes over a lock-free bridge, and a software-renderer compositor (side-by-side or stacked, mixed or panned audio) is in tree. The second machine does not boot yet: system state is still process-global. See `src/libretro/splitscreen/psx_instance.h`.
+
 A "BIOS" ROM image can be used, but is not required. You can use an image from any hardware version or region, although mismatching game regions and BIOS regions may have compatibility issues. A ROM image is not provided with the emulator for legal reasons, you should dump this from your own console using Caetla or other means. If no ROM image is provided, [OpenBIOS](https://pcsx-redux.consoledev.net/openbios/) will be used instead.
 
 ## Features

@@ -24,6 +24,8 @@
 #include "libretro_host_display.h"
 #include "core/gpu_hw_opengl.h"
 #include "libretro_settings_interface.h"
+#include "splitscreen/config.h"
+#include "core/sio.h"
 #include "core/gpu_hw_vulkan.h"
 #include "version.h"
 #include <array>
@@ -1511,6 +1513,8 @@ void HostInterface::LoadSettings()
     // Ensure we don't use the standalone memcard directory in shared mode.
     g_settings.memory_card_paths[i] = GetSharedMemoryCardPath(i);
   }
+
+  Splitscreen::ApplyConfig(si, g_sio);
 }
 
 void HostInterface::UpdateSettings()
