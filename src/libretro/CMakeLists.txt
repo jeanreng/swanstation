@@ -15,7 +15,7 @@ add_library(swanstation_libretro SHARED
   splitscreen/link_session.cpp
   splitscreen/link_session.h
   splitscreen/config.cpp
-  splitscreen/config.h
+  splitscreen/splitscreen_config.h
   splitscreen/psx_instance.h
 )
 
