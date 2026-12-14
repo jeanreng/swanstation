@@ -1,4 +1,4 @@
-#include "config.h"
+#include "splitscreen_config.h"
 #include "link_session.h"
 #include "libretro_settings_interface.h"
 #include "common/log.h"

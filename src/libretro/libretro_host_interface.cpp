@@ -24,7 +24,7 @@
 #include "libretro_host_display.h"
 #include "core/gpu_hw_opengl.h"
 #include "libretro_settings_interface.h"
-#include "splitscreen/config.h"
+#include "splitscreen/splitscreen_config.h"
 #include "core/sio.h"
 #include "core/gpu_hw_vulkan.h"
 #include "version.h"
